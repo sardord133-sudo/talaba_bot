@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Talaba Yordamchi</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --blue:#1E5EFF; --blue-2:#3D7BFF; --blue-dark:#0B2E8A; --blue-soft:#EAF1FF;
+    --bg:#F3F7FF; --card:#FFFFFF; --text:#0F1B3D; --muted:#6B7A99; --line:#E1E8F5;
+    --ok:#16A34A; --bad:#DC2626; --radius:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:15px;line-height:1.5}
+  button,input,select,textarea{font:inherit;color:inherit}
+  .hidden{display:none!important}
+
+  /* ---------- sarlavha */
+  .hero{background:linear-gradient(135deg,#1E5EFF 0%,#3D7BFF 55%,#5AA9FF 100%);color:#fff;
+    padding:22px 20px 64px;border-radius:0 0 28px 28px;position:relative;overflow:hidden}
+  .hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.12)}
+  .hero::before{width:220px;height:220px;right:-70px;top:-90px}
+  .hero::after{width:120px;height:120px;right:60px;bottom:-60px}
+  .hero small{opacity:.85;font-size:14px}
+  .hero h1{margin:4px 0 6px;font-size:25px;line-height:1.2;letter-spacing:-.3px}
+  .hero p{margin:0;opacity:.9;font-size:14px;max-width:320px}
+  .limit{position:relative;z-index:1;display:inline-flex;align-items:center;gap:6px;margin-top:14px;
+    background:rgba(255,255,255,.18);padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600}
+
+  /* ---------- vositalar */
+  .wrap{padding:0 16px 28px;max-width:640px;margin:0 auto}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:-44px;position:relative;z-index:2}
+  .tool{background:var(--card);border:none;border-radius:var(--radius);padding:16px 14px;text-align:left;
+    box-shadow:0 6px 20px rgba(30,94,255,.10);cursor:pointer;transition:transform .12s ease}
+  .tool:active{transform:scale(.97)}
+  .ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;margin-bottom:10px}
+  .tool b{display:block;font-size:15px;margin-bottom:2px}
+  .tool span{display:block;font-size:12.5px;color:var(--muted);line-height:1.35}
+  .tip{margin-top:16px;background:var(--blue-soft);border-radius:14px;padding:12px 14px;font-size:13px;color:#2B4170}
+
+  /* ---------- forma */
+  .page{padding:18px 16px 30px;max-width:640px;margin:0 auto}
+  .page-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .page-head h2{margin:0;font-size:21px}
+  .page-head p{margin:0;color:var(--muted);font-size:13px}
+  .back{border:none;background:var(--card);width:38px;height:38px;border-radius:12px;font-size:18px;
+    box-shadow:0 2px 8px rgba(15,27,61,.08);cursor:pointer;flex:none}
+  .card{background:var(--card);border-radius:var(--radius);padding:16px;box-shadow:0 4px 16px rgba(15,27,61,.05);margin-bottom:14px}
+  label{display:block;font-weight:600;font-size:13.5px;margin:0 0 6px}
+  .field{margin-bottom:14px}
+  .field:last-child{margin-bottom:0}
+  input,select,textarea{width:100%;border:1.5px solid var(--line);background:#FAFCFF;border-radius:12px;
+    padding:11px 12px;outline:none;transition:border-color .15s}
+  input:focus,select:focus,textarea:focus{border-color:var(--blue);background:#fff}
+  textarea{resize:vertical;min-height:90px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .hint{font-size:12px;color:var(--muted);margin-top:5px}
+  details summary{cursor:pointer;font-weight:600;color:var(--blue);font-size:14px;list-style:none}
+  details summary::before{content:"＋ "}
+  details[open] summary::before{content:"－ "}
+  details .inner{margin-top:12px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:13.5px;cursor:pointer}
+  .chip.on{border-color:var(--blue);background:var(--blue-soft);color:var(--blue);font-weight:600}
+  .swatch{width:44px;height:44px;border-radius:12px;border:3px solid transparent;cursor:pointer}
+  .swatch.on{border-color:var(--text)}
+
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:none;border-radius:14px;
+    padding:14px;font-weight:700;font-size:15.5px;cursor:pointer;transition:opacity .15s,transform .1s}
+  .btn:active{transform:scale(.98)}
+  .btn:disabled{opacity:.6}
+  .btn-main{background:linear-gradient(135deg,var(--blue),var(--blue-2));color:#fff;box-shadow:0 6px 18px rgba(30,94,255,.3)}
+  .btn-soft{background:var(--blue-soft);color:var(--blue)}
+  .btns{display:grid;gap:10px;margin-top:12px}
+  .btns.two{grid-template-columns:1fr 1fr}
+
+  /* ---------- yuklanish */
+  .loading{text-align:center;padding:30px 10px}
+  .spinner{width:46px;height:46px;border-radius:50%;border:4px solid var(--blue-soft);border-top-color:var(--blue);
+    animation:spin 0.9s linear infinite;margin:0 auto 14px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .loading b{display:block;font-size:16px}
+  .loading span{color:var(--muted);font-size:13px}
+
+  /* ---------- natija */
+  .result h1,.result h2,.result h3{color:var(--blue-dark);line-height:1.3}
+  .result h1{font-size:19px;margin:18px 0 8px}
+  .result h2{font-size:17px;margin:16px 0 6px}
+  .result h3{font-size:15.5px;margin:14px 0 6px}
+  .result p{margin:0 0 10px}
+  .result ul,.result ol{margin:0 0 10px;padding-left:22px}
+  .result li{margin-bottom:4px}
+  .result>:first-child{margin-top:0}
+  .slide{border-radius:14px;overflow:hidden;border:1px solid var(--line);margin-bottom:10px;background:#fff}
+  .slide-top{padding:10px 14px;font-weight:700;color:var(--blue-dark);background:var(--blue-soft);display:flex;gap:10px}
+  .slide-top i{font-style:normal;color:var(--blue)}
+  .slide ul{margin:10px 0;padding:0 16px 0 32px;font-size:14px}
+  .slide.cover{background:linear-gradient(135deg,var(--blue),var(--blue-2));color:#fff;padding:22px 16px;border:none}
+  .slide.cover b{font-size:18px;display:block}
+  .q{margin-bottom:18px}
+  .q-t{font-weight:700;margin-bottom:8px}
+  .opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;
+    padding:10px 12px;margin-bottom:7px;cursor:pointer;font-size:14px}
+  .opt.right{border-color:var(--ok);background:#EAF8EF}
+  .opt.wrong{border-color:var(--bad);background:#FDECEC}
+  .izoh{font-size:13px;color:#2B4170;background:var(--blue-soft);border-radius:10px;padding:8px 10px}
+  .score{text-align:center;font-size:17px;font-weight:700;color:var(--blue-dark);padding:6px 0 2px}
+  .note{font-size:12px;color:var(--muted);text-align:center;margin-top:12px}
+
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:#0F1B3D;color:#fff;
+    padding:12px 16px;border-radius:14px;font-size:14px;max-width:90%;transition:transform .25s ease;z-index:99;text-align:center}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- ================= BOSH SAHIFA ================= -->
+<div id="home">
+  <div class="hero">
+    <small id="hello">Assalomu alaykum! 👋</small>
+    <h1>Talaba Yordamchi</h1>
+    <p>O'qishingizdagi eng zerikarli ishlarni bir necha daqiqada bajaring</p>
+    <div class="limit" id="limit">⚡ Bugun: ... ta so'rov qoldi</div>
+  </div>
+  <div class="wrap">
+    <div class="grid" id="grid"></div>
+    <div class="tip">💡 <b>Maslahat:</b> AI ba'zan xato qilishi mumkin. Tayyor ishni topshirishdan oldin bir marta o'qib chiqing va muhim faktlarni darslik orqali tekshiring.</div>
+  </div>
+</div>
+
+<!-- ================= VOSITA SAHIFASI ================= -->
+<div id="tool" class="page hidden">
+  <div class="page-head">
+    <button class="back" onclick="goHome()" aria-label="Orqaga">←</button>
+    <div><h2 id="t-title"></h2><p id="t-desc"></p></div>
+  </div>
+  <div id="t-form"></div>
+  <div id="t-loading" class="card loading hidden">
+    <div class="spinner"></div>
+    <b id="load-text">AI ishlamoqda...</b>
+    <span>Bu 20–60 soniya vaqt olishi mumkin</span>
+  </div>
+  <div id="t-result" class="hidden"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const tg = window.Telegram ? window.Telegram.WebApp : null;
+const initData = tg ? tg.initData : "";
+if (tg) {
+  tg.ready(); tg.expand();
+  try { tg.setHeaderColor("#1E5EFF"); tg.setBackgroundColor("#F3F7FF"); } catch (e) {}
+  const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+  if (u && u.first_name) document.getElementById("hello").textContent = `Assalomu alaykum, ${u.first_name}! 👋`;
+}
+
+/* ---------------- vositalar ro'yxati ---------------- */
+const LANG = [["uz","O'zbekcha"],["ru","Ruscha"],["en","Inglizcha"]];
+const TOOLS = {
+  mustaqil: {
+    icon:"📝", bg:"#EAF1FF", title:"Mustaqil ish", short:"Reja, kirish, xulosa bilan Word fayl",
+    desc:"Tayyor Word fayl chatga keladi",
+    fields:[
+      {id:"mavzu", label:"Mavzu", type:"textarea", ph:"Masalan: Amir Temur davlatining boshqaruv tizimi", req:true},
+      {id:"fan", label:"Fan nomi", ph:"Masalan: O'zbekiston tarixi"},
+      {row:[
+        {id:"sahifa", label:"Hajmi", type:"select", opts:[["4","4 sahifa"],["6","6 sahifa"],["8","8 sahifa"],["10","10 sahifa"]], val:"6"},
+        {id:"til", label:"Til", type:"select", opts:LANG},
+      ]},
+      {cover:true},
+    ],
+    btn:"✨ Mustaqil ish yozish", load:"Mustaqil ish yozilmoqda...",
+  },
+  slayd: {
+    icon:"📊", bg:"#E3F7FB", title:"Slayd tayyorlash", short:"Chiroyli PowerPoint taqdimot",
+    desc:"Tayyor PowerPoint fayl chatga keladi",
+    fields:[
+      {id:"mavzu", label:"Mavzu", type:"textarea", ph:"Masalan: Sun'iy intellektning ta'limdagi o'rni", req:true},
+      {row:[
+        {id:"soni", label:"Slaydlar soni", type:"select", opts:[["6","6 ta"],["8","8 ta"],["10","10 ta"],["12","12 ta"],["15","15 ta"]], val:"10"},
+        {id:"til", label:"Til", type:"select", opts:LANG},
+      ]},
+      {theme:true},
+    ],
+    btn:"✨ Slayd tayyorlash", load:"Slaydlar tayyorlanmoqda...",
+  },
+  malumot: {
+    icon:"🔎", bg:"#FFF4E5", title:"Ma'lumot topish", short:"Istalgan savolga batafsil javob",
+    desc:"Savol bering — tushunarli tilda javob oling",
+    fields:[{id:"savol", label:"Savolingiz", type:"textarea", ph:"Masalan: Fotosintez jarayoni qanday kechadi?", req:true}],
+    btn:"🔎 Javob topish", load:"Ma'lumot izlanmoqda...",
+  },
+  konspekt: {
+    icon:"📒", bg:"#EEF0FF", title:"Konspekt", short:"Uzun matnni qisqa qilib beradi",
+    desc:"Matnni joylang — asosiy fikrlarini oling",
+    fields:[
+      {id:"matn", label:"Matn", type:"textarea", ph:"Darslik yoki maqoladan matnni shu yerga joylang...", req:true, big:true},
+      {id:"uslub", label:"Konspekt turi", type:"chips", opts:[["qisqa","Qisqa"],["orta","O'rtacha"],["batafsil","Batafsil"]], val:"orta"},
+    ],
+    btn:"📒 Konspekt qilish", load:"Konspekt tuzilmoqda...",
+  },
+  test: {
+    icon:"✅", bg:"#EAF8EF", title:"Test sinovi", short:"Imtihonga o'zingizni tayyorlang",
+    desc:"Mavzu bo'yicha test yeching va natijani ko'ring",
+    fields:[
+      {id:"mavzu", label:"Mavzu", type:"textarea", ph:"Masalan: Hujayra tuzilishi", req:true},
+      {row:[
+        {id:"soni", label:"Savollar soni", type:"select", opts:[["5","5 ta"],["10","10 ta"],["15","15 ta"]], val:"10"},
+        {id:"daraja", label:"Daraja", type:"select", opts:[["oson","Oson"],["orta","O'rta"],["qiyin","Qiyin"]], val:"orta"},
+      ]},
+    ],
+    btn:"✅ Test tuzish", load:"Savollar tuzilmoqda...",
+  },
+  tarjima: {
+    icon:"🌐", bg:"#FDEFF7", title:"Tarjimon", short:"O'zbek, rus va ingliz tillari",
+    desc:"Matnni kerakli tilga tarjima qiling",
+    fields:[
+      {id:"matn", label:"Matn", type:"textarea", ph:"Tarjima qilinadigan matn...", req:true, big:true},
+      {id:"til", label:"Qaysi tilga?", type:"chips", opts:LANG, val:"uz"},
+    ],
+    btn:"🌐 Tarjima qilish", load:"Tarjima qilinmoqda...",
+  },
+};
+const THEMES = [["kok","#1E5EFF","Ko'k"],["tunggi","#1B3A6B","To'q ko'k"],["moviy","#0EA5C6","Moviy"]];
+
+/* ---------------- yordamchi funksiyalar ---------------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k) || "null"); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} },
+};
+function haptic(t){ try { tg && tg.HapticFeedback.notificationOccurred(t); } catch(e){} }
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 3200);
+}
+async function api(path, body){
+  if (!initData) throw new Error("Ilovani Telegram bot orqali oching.");
+  const r = await fetch(path, {method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({initData, ...body})});
+  let data = {};
+  try { data = await r.json(); } catch(e) {}
+  if (!r.ok) throw new Error(data.error || "Server bilan bog'lanib bo'lmadi.");
+  return data;
+}
+function setLimit(n){ if (typeof n === "number") $("limit").textContent = `⚡ Bugun: ${n} ta so'rov qoldi`; }
+
+function md(src){
+  const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|[^*])\*([^*]+)\*/g,"$1<i>$2</i>");
+  let html = "", list = null;
+  const close = () => { if (list) { html += `</${list}>`; list = null; } };
+  for (const raw of src.split("\n")) {
+    const l = raw.trim();
+    if (!l) { close(); continue; }
+    let m;
+    if ((m = l.match(/^(#{1,4})\s+(.*)/))) { close(); const n = Math.min(m[1].length,3); html += `<h${n}>${inline(m[2])}</h${n}>`; }
+    else if ((m = l.match(/^[-*•]\s+(.*)/))) { if (list!=="ul"){close(); html+="<ul>"; list="ul";} html += `<li>${inline(m[1])}</li>`; }
+    else if ((m = l.match(/^\d+[.)]\s+(.*)/))) { if (list!=="ol"){close(); html+="<ol>"; list="ol";} html += `<li>${inline(m[1])}</li>`; }
+    else { close(); html += `<p>${inline(l)}</p>`; }
+  }
+  close(); return html;
+}
+
+/* ---------------- bosh sahifa ---------------- */
+function renderHome(){
+  $("grid").innerHTML = Object.entries(TOOLS).map(([k,t]) => `
+    <button class="tool" onclick="openTool('${k}')">
+      <div class="ico" style="background:${t.bg}">${t.icon}</div>
+      <b>${t.title}</b><span>${t.short}</span>
+    </button>`).join("");
+}
+function goHome(){
+  $("tool").classList.add("hidden"); $("home").classList.remove("hidden");
+  if (tg) tg.BackButton.hide();
+  window.scrollTo(0,0);
+}
+
+/* ---------------- forma ---------------- */
+let current = null, state = {};
+function fieldHTML(f){
+  if (f.row) return `<div class="row field">${f.row.map(x => fieldHTML({...x, inRow:true})).join("")}</div>`;
+  if (f.cover) {
+    const c = store.get("cover") || {};
+    const inp = (id,lab,ph) => `<div class="field"><label>${lab}</label><input data-cover="${id}" value="${esc(c[id]||"")}" placeholder="${ph}"></div>`;
+    return `<details class="field"><summary>Muqova ma'lumotlari (ixtiyoriy)</summary><div class="inner">
+      ${inp("universitet","Universitet","Masalan: Toshkent davlat iqtisodiyot universiteti")}
+      ${inp("fakultet","Fakultet","Masalan: Moliya fakulteti")}
+      <div class="row field">
+        <div><label>Talaba (F.I.Sh.)</label><input data-cover="talaba" value="${esc(c.talaba||"")}" placeholder="Ism Familiya"></div>
+        <div><label>Guruh</label><input data-cover="guruh" value="${esc(c.guruh||"")}" placeholder="MM-21"></div>
+      </div>
+      ${inp("oqituvchi","O'qituvchi","O'qituvchi F.I.Sh.")}
+      <div class="hint">Bir marta yozsangiz, keyingi safar eslab qoladi.</div>
+    </div></details>`;
+  }
+  if (f.theme) {
+    state.theme = state.theme || "kok";
+    return `<div class="field"><label>Rang uslubi</label><div class="chips">${THEMES.map(([k,c,n]) =>
+      `<div class="swatch ${state.theme===k?"on":""}" title="${n}" style="background:${c}" onclick="pickTheme('${k}',this)"></div>`).join("")}</div></div>`;
+  }
+  const wrap = inner => f.inRow ? `<div>${inner}</div>` : `<div class="field">${inner}</div>`;
+  const lab = `<label for="f-${f.id}">${f.label}</label>`;
+  if (f.type === "textarea") return wrap(`${lab}<textarea id="f-${f.id}" placeholder="${esc(f.ph)}" style="${f.big?"min-height:170px":""}"></textarea>`);
+  if (f.type === "select") return wrap(`${lab}<select id="f-${f.id}">${f.opts.map(([v,n]) => `<option value="${v}" ${f.val===v?"selected":""}>${n}</option>`).join("")}</select>`);
+  if (f.type === "chips") {
+    state[f.id] = f.val;
+    return wrap(`<label>${f.label}</label><div class="chips">${f.opts.map(([v,n]) =>
+      `<button type="button" class="chip ${f.val===v?"on":""}" onclick="pickChip('${f.id}','${v}',this)">${n}</button>`).join("")}</div>`);
+  }
+  return wrap(`${lab}<input id="f-${f.id}" placeholder="${esc(f.ph)}">`);
+}
+function pickChip(id, v, el){ state[id] = v; [...el.parentNode.children].forEach(c => c.classList.toggle("on", c===el)); }
+function pickTheme(k, el){ state.theme = k; [...el.parentNode.children].forEach(c => c.classList.toggle("on", c===el)); }
+
+function openTool(key){
+  current = key; state = {};
+  const t = TOOLS[key];
+  $("t-title").textContent = t.icon + " " + t.title;
+  $("t-desc").textContent = t.desc;
+  $("t-form").innerHTML = `<div class="card">${t.fields.map(fieldHTML).join("")}</div>
+    <button class="btn btn-main" id="go" onclick="submitTool()">${t.btn}</button>`;
+  $("t-result").classList.add("hidden"); $("t-result").innerHTML = "";
+  $("t-loading").classList.add("hidden"); $("t-form").classList.remove("hidden");
+  $("home").classList.add("hidden"); $("tool").classList.remove("hidden");
+  if (tg) tg.BackButton.show();
+  window.scrollTo(0,0);
+}
+
+function collect(){
+  const t = TOOLS[current], p = {...state};
+  const all = t.fields.flatMap(f => f.row || [f]).filter(f => f.id);
+  for (const f of all) {
+    const el = $("f-" + f.id);
+    if (el) p[f.id] = el.value.trim();
+    if (f.req && !p[f.id]) { toast(`«${f.label}» maydonini to'ldiring`); el && el.focus(); return null; }
+  }
+  return p;
+}
+function coverInfo(){
+  const c = {};
+  document.querySelectorAll("[data-cover]").forEach(i => c[i.dataset.cover] = i.value.trim());
+  if (Object.keys(c).length) store.set("cover", c);
+  return c;
+}
+
+let lastParams = null, lastResult = null, lastCover = {};
+async function submitTool(params){
+  const p = params || collect();
+  if (!p) return;
+  if (!params) lastCover = coverInfo();
+  lastParams = p;
+  $("load-text").textContent = TOOLS[current].load;
+  $("t-form").classList.add("hidden"); $("t-result").classList.add("hidden");
+  $("t-loading").classList.remove("hidden");
+  window.scrollTo(0,0);
+  try {
+    const r = await api("/api/generate", {tool: current, params: p});
+    lastResult = r; setLimit(r.left); haptic("success");
+    showResult(r);
+  } catch (e) {
+    haptic("error"); toast(e.message);
+    $("t-form").classList.remove("hidden");
+  } finally {
+    $("t-loading").classList.add("hidden");
+  }
+}
+
+/* ---------------- natija ---------------- */
+function showResult(r){
+  const box = $("t-result");
+  let body = "", actions = "";
+  if (r.type === "text") {
+    body = `<div class="card result">${md(r.text)}</div>`;
+    actions = current === "mustaqil"
+      ? `<button class="btn btn-main" onclick="getFile('docx',this)">📄 Word faylni olish</button>
+         <div class="btns two"><button class="btn btn-soft" onclick="copyText()">📋 Nusxa</button><button class="btn btn-soft" onclick="submitTool(lastParams)">🔄 Qayta yozish</button></div>`
+      : `<div class="btns two"><button class="btn btn-main" onclick="copyText()">📋 Nusxa olish</button><button class="btn btn-soft" onclick="openTool(current)">✏️ Yangi so'rov</button></div>`;
+  } else if (r.type === "slides") {
+    body = `<div class="card"><div class="slide cover"><b>${esc(r.title)}</b>${esc(r.subtitle||"")}</div>
+      ${r.slides.map((s,i) => `<div class="slide"><div class="slide-top"><i>${i+2}</i>${esc(s.title)}</div>
+        <ul>${s.bullets.map(b => `<li>${esc(b)}</li>`).join("")}</ul></div>`).join("")}</div>`;
+    actions = `<button class="btn btn-main" onclick="getFile('pptx',this)">📊 PowerPoint faylni olish</button>
+      <div class="btns two"><button class="btn btn-soft" onclick="submitTool(lastParams)">🔄 Qayta tuzish</button><button class="btn btn-soft" onclick="openTool(current)">✏️ Yangi mavzu</button></div>`;
+  } else if (r.type === "quiz") {
+    quiz = {answered:0, right:0, total:r.questions.length};
+    body = `<div class="card">${r.questions.map((q,i) => `<div class="q" id="q${i}">
+      <div class="q-t">${i+1}. ${esc(q.q)}</div>
+      ${q.options.map((o,j) => `<button class="opt" onclick="answer(${i},${j})">${"ABCD"[j]}) ${esc(o)}</button>`).join("")}
+      <div class="izoh hidden">💡 ${esc(q.izoh)}</div></div>`).join("")}
+      <div class="score hidden" id="score"></div></div>`;
+    actions = `<div class="btns two"><button class="btn btn-soft" onclick="submitTool(lastParams)">🔄 Yangi savollar</button><button class="btn btn-soft" onclick="openTool(current)">✏️ Boshqa mavzu</button></div>`;
+  }
+  box.innerHTML = body + actions + `<div class="note">AI tomonidan tayyorlandi — topshirishdan oldin tekshirib chiqing</div>`;
+  box.classList.remove("hidden");
+}
+
+let quiz = null;
+function answer(i, j){
+  const q = lastResult.questions[i], el = $("q"+i);
+  if (el.dataset.done) return;
+  el.dataset.done = 1;
+  const opts = el.querySelectorAll(".opt");
+  opts[q.answer].classList.add("right");
+  if (j !== q.answer) { opts[j].classList.add("wrong"); haptic("error"); } else { quiz.right++; haptic("success"); }
+  el.querySelector(".izoh").classList.remove("hidden");
+  if (++quiz.answered === quiz.total) {
+    const pct = Math.round(quiz.right / quiz.total * 100);
+    const s = $("score"); s.classList.remove("hidden");
+    s.textContent = `Natija: ${quiz.right} / ${quiz.total} (${pct}%) ${pct>=86?"🏆 A'lo!":pct>=71?"👍 Yaxshi!":pct>=56?"🙂 Qoniqarli":"📚 Yana takrorlang"}`;
+  }
+}
+
+async function copyText(){
+  const text = lastResult && lastResult.text || "";
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) {
+    const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta);
+    ta.select(); document.execCommand("copy"); ta.remove();
+  }
+  haptic("success"); toast("Nusxa olindi ✅");
+}
+
+async function getFile(kind, btn){
+  const old = btn.innerHTML; btn.disabled = true; btn.innerHTML = "⏳ Fayl tayyorlanmoqda...";
+  try {
+    const body = kind === "docx"
+      ? {kind, text: lastResult.text, mavzu: lastResult.mavzu, info: {...lastCover, fan: lastParams.fan || ""}}
+      : {kind, deck: {title: lastResult.title, subtitle: lastResult.subtitle, slides: lastResult.slides}, theme: lastParams.theme || "kok"};
+    await api("/api/file", body);
+    haptic("success");
+    btn.innerHTML = "✅ Fayl chatga yuborildi";
+    toast("Fayl bot chatiga yuborildi! Ilovani yopib, chatni oching 📩");
+    setTimeout(() => { btn.innerHTML = old; btn.disabled = false; }, 4000);
+  } catch (e) {
+    haptic("error"); toast(e.message); btn.innerHTML = old; btn.disabled = false;
+  }
+}
+
+/* ---------------- ishga tushirish ---------------- */
+renderHome();
+if (tg) tg.BackButton.onClick(() => goHome());
+if (initData) api("/api/me", {}).then(r => setLimit(r.left)).catch(() => {});
+else $("limit").textContent = "⚠️ Ilovani Telegram bot orqali oching";
+</script>
+</body>
+</html>
