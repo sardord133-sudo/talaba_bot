@@ -1,4 +1,5 @@
 """Gemini (Google AI) bilan ishlash va har bir vosita uchun so'rovlar (promptlar)."""
+import asyncio
 import json
 import os
 import re
@@ -6,7 +7,7 @@ import re
 import aiohttp
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite")
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
 SYSTEM = (
@@ -34,12 +35,15 @@ def _int(value, lo: int, hi: int, default: int) -> int:
         return default
 
 
-async def ask_gemini(prompt: str, json_mode: bool = False, max_tokens: int = 16000) -> str:
+async def ask_gemini(prompt: str, json_mode: bool = False, max_tokens: int = 16000, image: dict | None = None) -> str:
     if not GEMINI_API_KEY:
         raise ToolError("Server sozlanmagan: GEMINI_API_KEY kiritilmagan.")
+    parts = [{"text": prompt}]
+    if image:
+        parts.insert(0, {"inline_data": {"mime_type": image["mime"], "data": image["data"]}})
     body = {
         "systemInstruction": {"parts": [{"text": SYSTEM}]},
-        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+        "contents": [{"role": "user", "parts": parts}],
         "generationConfig": {"temperature": 0.7, "maxOutputTokens": max_tokens},
     }
     if json_mode:
@@ -98,7 +102,7 @@ Tuzilishi (Markdown formatida):
 
 Faqat matnning o'zini yoz, qo'shimcha izoh yoki muqova sahifasini yozma. Matn mazmunli, ilmiy uslubda va takrorlanishsiz bo'lsin."""
     text = await ask_gemini(prompt)
-    return {"type": "text", "text": text, "mavzu": mavzu}
+    return {"type": "text", "text": text, "mavzu": mavzu, "doc_title": "MUSTAQIL ISH"}
 
 
 async def tool_slayd(p: dict) -> dict:
@@ -192,7 +196,104 @@ MATN:
     return {"type": "text", "text": await ask_gemini(prompt)}
 
 
+async def tool_referat(p: dict) -> dict:
+    """Referat yoki kurs ishi: avval reja, keyin har bir qism alohida (uzun va sifatli bo'lishi uchun)."""
+    mavzu = _clip(p.get("mavzu"), 300)
+    if not mavzu:
+        raise ToolError("Mavzuni kiriting.")
+    kurs = p.get("turi") == "kurs"
+    fan = _clip(p.get("fan"), 120)
+    sahifa = _int(p.get("sahifa"), 15, 30, 20) if kurs else _int(p.get("sahifa"), 5, 15, 8)
+    til = LANGS.get(p.get("til"), LANGS["uz"])
+    turi = "kurs ishi" if kurs else "referat"
+    fan_txt = f"Fan: {fan}." if fan else ""
+
+    # 1) Reja
+    if kurs:
+        reja_talab = ("3 ta bob bo'lsin, har bir bobda 2-3 ta paragraf. "
+                      'JSON: {"qismlar": [{"nomi": "I BOB. ...", "bandlar": ["1.1. ...", "1.2. ..."]}]}')
+    else:
+        reja_talab = ('3-4 ta asosiy bo\'lim bo\'lsin. JSON: {"qismlar": [{"nomi": "1. ...", "bandlar": []}]}')
+    reja = _parse_json(await ask_gemini(
+        f'"{mavzu}" mavzusidagi {turi} uchun reja tuz. {fan_txt} {til} yoz. {reja_talab} Faqat JSON qaytar.',
+        json_mode=True, max_tokens=2000))
+    qismlar = [q for q in (reja.get("qismlar") or []) if q.get("nomi")][:5]
+    if not qismlar:
+        raise ToolError("Reja tuzib bo'lmadi. Qayta urinib ko'ring.")
+
+    # 2) Qismlarni parallel yozish
+    jami_soz = sahifa * 280
+    har_biri = max(350, jami_soz // (len(qismlar) + 1))
+    reja_matni = "\n".join(
+        q["nomi"] + "".join("\n   " + b for b in (q.get("bandlar") or [])) for q in qismlar)
+    sem = asyncio.Semaphore(3)
+
+    async def yoz(vazifa: str, sozlar: int) -> str:
+        async with sem:
+            return await ask_gemini(
+                f'Mavzu: "{mavzu}" ({turi}). {fan_txt} Til: {til}.\nUmumiy reja:\n{reja_matni}\n\n'
+                f"{vazifa}\nHajmi taxminan {sozlar} so'z. Ilmiy uslubda, mazmunli, takrorlanishsiz yoz. "
+                "Markdown ishlat. Faqat shu qismning matnini yoz, boshqa izoh qo'shma.")
+
+    vazifalar = [yoz("Faqat KIRISH qismini yoz (mavzuning dolzarbligi, maqsad va vazifalar). "
+                     "Sarlavha qo'yma.", har_biri // 2 + 150)]
+    for q in qismlar:
+        bandlar = q.get("bandlar") or []
+        if bandlar:
+            v = (f'Faqat "{q["nomi"]}" qismini yoz. Ichida quyidagi paragraflar bo\'lsin, har birini '
+                 f"## sarlavha bilan boshla: {'; '.join(bandlar)}. Bob nomini sarlavha qilib yozma.")
+        else:
+            v = f'Faqat "{q["nomi"]}" bo\'limining matnini yoz. Bo\'lim nomini sarlavha qilib yozma.'
+        vazifalar.append(yoz(v, har_biri))
+    vazifalar.append(yoz(
+        "Faqat XULOSA qismini yoz, sarlavha qo'yma. Keyin '# Foydalanilgan adabiyotlar' sarlavhasi ostida "
+        "6-10 ta umumiy tanilgan darslik va manbalarni raqamlab yoz (aniq bo'lmagan sahifa yoki havolalarni to'qima).",
+        har_biri // 2 + 150))
+    natija = await asyncio.gather(*vazifalar)
+
+    md = ["# Reja", "Kirish"]
+    for q in qismlar:
+        md.append(q["nomi"])
+        md += ["   " + b for b in (q.get("bandlar") or [])]
+    md += ["Xulosa", "Foydalanilgan adabiyotlar", "", "# Kirish", natija[0]]
+    for q, matn in zip(qismlar, natija[1:-1]):
+        md += [f"# {q['nomi']}", matn]
+    md += ["# Xulosa", natija[-1]]
+    return {"type": "text", "text": "\n".join(md), "mavzu": mavzu,
+            "doc_title": "KURS ISHI" if kurs else "REFERAT"}
+
+
+async def tool_masala(p: dict) -> dict:
+    matn = _clip(p.get("matn"), 4000)
+    rasm = p.get("rasm") or ""
+    image = None
+    if rasm:
+        m = re.match(r"^data:(image/[\w+.-]+);base64,(.+)$", rasm, re.S)
+        if not m or len(m.group(2)) > 8_000_000:
+            raise ToolError("Rasmni o'qib bo'lmadi yoki u juda katta.")
+        image = {"mime": m.group(1), "data": m.group(2)}
+    if not matn and not image:
+        raise ToolError("Masala matnini yozing yoki rasmini yuklang.")
+    fan = _clip(p.get("fan"), 60)
+    prompt = f"""Talaba masalasini yech{(" (" + fan + ")") if fan else ""}.
+{"Masala rasmda berilgan." if image else ""}
+{("Masala: " + matn) if matn else ""}
+
+Javobni Markdown'da quyidagicha yoz:
+## Berilgan
+## Yechish
+(bosqichma-bosqich, har bir qadamni tushuntir)
+## Javob
+(yakuniy javob **qalin** qilib)
+
+Formulalarni LaTeX'siz, oddiy yozuvda yoz: x², √x, a/b, ×, ÷, ≤, ≥, π. $ belgisini ishlatma.
+Agar rasmda bir nechta masala bo'lsa, hammasini tartib bilan yech."""
+    return {"type": "text", "text": await ask_gemini(prompt, image=image)}
+
+
 TOOLS = {
+    "referat": tool_referat,
+    "masala": tool_masala,
     "mustaqil": tool_mustaqil,
     "slayd": tool_slayd,
     "malumot": tool_malumot,

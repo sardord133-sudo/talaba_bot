@@ -15,5 +15,11 @@ services:
         sync: false
       - key: BASE_URL
         sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.1-flash-lite
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_IDS
+        value: "7989726085"
       - key: DAILY_LIMIT
         value: "20"

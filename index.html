@@ -2,91 +2,124 @@
 <html lang="uz">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Talaba Yordamchi</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Talaba AI</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root{
-    --blue:#1E5EFF; --blue-2:#3D7BFF; --blue-dark:#0B2E8A; --blue-soft:#EAF1FF;
-    --bg:#F3F7FF; --card:#FFFFFF; --text:#0F1B3D; --muted:#6B7A99; --line:#E1E8F5;
-    --ok:#16A34A; --bad:#DC2626; --radius:18px;
+    --blue:#1E5EFF; --blue-2:#3D7BFF; --blue-3:#5AA9FF; --blue-dark:#0B2E8A;
+    --bg:#F3F7FF; --card:#FFFFFF; --soft:#EAF1FF; --field:#FAFCFF;
+    --text:#0F1B3D; --muted:#6B7A99; --line:#E1E8F5; --head:#0B2E8A;
+    --ok:#16A34A; --ok-bg:#EAF8EF; --bad:#DC2626; --bad-bg:#FDECEC; --gold:#F59E0B;
+    --shadow:0 6px 20px rgba(30,94,255,.10); --radius:18px;
+  }
+  html.dark .hero{background:linear-gradient(135deg,#123A9E 0%,#1E5EFF 60%,#3D7BFF 100%)}
+  html.dark{
+    --bg:#0D1424; --card:#16203A; --soft:#1B2A4E; --field:#111A30;
+    --text:#E8EEFF; --muted:#8D9BBD; --line:#26324F; --head:#9CC0FF;
+    --ok-bg:#12321F; --bad-bg:#3A1717; --shadow:0 6px 20px rgba(0,0,0,.35);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;background:var(--bg);color:var(--text);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-    font-size:15px;line-height:1.5}
+    font-size:15px;line-height:1.5;transition:background .2s}
   button,input,select,textarea{font:inherit;color:inherit}
   .hidden{display:none!important}
+  .page{max-width:640px;margin:0 auto;padding-bottom:96px}
 
   /* ---------- sarlavha */
-  .hero{background:linear-gradient(135deg,#1E5EFF 0%,#3D7BFF 55%,#5AA9FF 100%);color:#fff;
-    padding:22px 20px 64px;border-radius:0 0 28px 28px;position:relative;overflow:hidden}
+  .hero{background:linear-gradient(135deg,var(--blue) 0%,var(--blue-2) 55%,var(--blue-3) 100%);color:#fff;
+    padding:18px 20px 66px;border-radius:0 0 28px 28px;position:relative;overflow:hidden}
   .hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.12)}
   .hero::before{width:220px;height:220px;right:-70px;top:-90px}
-  .hero::after{width:120px;height:120px;right:60px;bottom:-60px}
-  .hero small{opacity:.85;font-size:14px}
-  .hero h1{margin:4px 0 6px;font-size:25px;line-height:1.2;letter-spacing:-.3px}
-  .hero p{margin:0;opacity:.9;font-size:14px;max-width:320px}
-  .limit{position:relative;z-index:1;display:inline-flex;align-items:center;gap:6px;margin-top:14px;
+  .hero::after{width:120px;height:120px;right:70px;bottom:-60px}
+  .brand{display:flex;align-items:center;gap:10px;position:relative;z-index:1}
+  .logo{width:42px;height:42px;border-radius:13px;background:#fff;display:grid;place-items:center;flex:none;
+    box-shadow:0 4px 12px rgba(0,0,0,.12)}
+  .brand b{font-size:19px;letter-spacing:-.2px}
+  .brand small{display:block;font-size:12px;opacity:.85;margin-top:-2px}
+  .hero h1{position:relative;z-index:1;margin:16px 0 4px;font-size:23px;line-height:1.2;letter-spacing:-.3px}
+  .hero p{position:relative;z-index:1;margin:0;opacity:.9;font-size:14px;max-width:330px}
+  .pill{position:relative;z-index:1;display:inline-flex;align-items:center;gap:6px;margin-top:12px;
     background:rgba(255,255,255,.18);padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600}
 
   /* ---------- vositalar */
-  .wrap{padding:0 16px 28px;max-width:640px;margin:0 auto}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:-44px;position:relative;z-index:2}
-  .tool{background:var(--card);border:none;border-radius:var(--radius);padding:16px 14px;text-align:left;
-    box-shadow:0 6px 20px rgba(30,94,255,.10);cursor:pointer;transition:transform .12s ease}
+  .wrap{padding:0 16px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:-46px;position:relative;z-index:2}
+  .tool{background:var(--card);border:none;border-radius:var(--radius);padding:15px 14px;text-align:left;
+    box-shadow:var(--shadow);cursor:pointer;transition:transform .12s ease;position:relative}
   .tool:active{transform:scale(.97)}
-  .ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;margin-bottom:10px}
+  .ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;margin-bottom:9px}
   .tool b{display:block;font-size:15px;margin-bottom:2px}
   .tool span{display:block;font-size:12.5px;color:var(--muted);line-height:1.35}
-  .tip{margin-top:16px;background:var(--blue-soft);border-radius:14px;padding:12px 14px;font-size:13px;color:#2B4170}
+  .badge{position:absolute;top:12px;right:12px;font-size:10.5px;font-weight:800;color:#3B2300;background:#FBBF24;
+    padding:2px 8px;border-radius:999px;letter-spacing:.3px}
+  .tip{margin-top:14px;background:var(--soft);border-radius:14px;padding:12px 14px;font-size:13px;color:var(--muted)}
+  .tip b{color:var(--text)}
 
-  /* ---------- forma */
-  .page{padding:18px 16px 30px;max-width:640px;margin:0 auto}
-  .page-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
-  .page-head h2{margin:0;font-size:21px}
-  .page-head p{margin:0;color:var(--muted);font-size:13px}
+  /* ---------- pastki menyu */
+  .nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);
+    display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+  .nav button{flex:1;max-width:140px;border:none;background:none;display:flex;flex-direction:column;align-items:center;
+    gap:2px;font-size:11.5px;color:var(--muted);cursor:pointer;padding:4px 0;font-weight:600}
+  .nav svg{width:24px;height:24px}
+  .nav button.on{color:var(--blue)}
+  html.dark .nav button.on{color:var(--blue-3)}
+
+  /* ---------- sahifa sarlavhasi va kartalar */
+  .head{display:flex;align-items:center;gap:12px;padding:18px 16px 14px}
+  .head h2{margin:0;font-size:21px}
+  .head p{margin:0;color:var(--muted);font-size:13px}
   .back{border:none;background:var(--card);width:38px;height:38px;border-radius:12px;font-size:18px;
-    box-shadow:0 2px 8px rgba(15,27,61,.08);cursor:pointer;flex:none}
-  .card{background:var(--card);border-radius:var(--radius);padding:16px;box-shadow:0 4px 16px rgba(15,27,61,.05);margin-bottom:14px}
+    box-shadow:var(--shadow);cursor:pointer;flex:none}
+  .card{background:var(--card);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin:0 16px 14px}
   label{display:block;font-weight:600;font-size:13.5px;margin:0 0 6px}
   .field{margin-bottom:14px}
   .field:last-child{margin-bottom:0}
-  input,select,textarea{width:100%;border:1.5px solid var(--line);background:#FAFCFF;border-radius:12px;
+  input,select,textarea{width:100%;border:1.5px solid var(--line);background:var(--field);border-radius:12px;
     padding:11px 12px;outline:none;transition:border-color .15s}
-  input:focus,select:focus,textarea:focus{border-color:var(--blue);background:#fff}
+  input:focus,select:focus,textarea:focus{border-color:var(--blue)}
   textarea{resize:vertical;min-height:90px}
   .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .hint{font-size:12px;color:var(--muted);margin-top:5px}
-  details summary{cursor:pointer;font-weight:600;color:var(--blue);font-size:14px;list-style:none}
+  details summary{cursor:pointer;font-weight:600;color:var(--blue-2);font-size:14px;list-style:none}
+  details summary::-webkit-details-marker{display:none}
   details summary::before{content:"＋ "}
   details[open] summary::before{content:"－ "}
   details .inner{margin-top:12px}
   .chips{display:flex;gap:8px;flex-wrap:wrap}
-  .chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:13.5px;cursor:pointer}
-  .chip.on{border-color:var(--blue);background:var(--blue-soft);color:var(--blue);font-weight:600}
+  .chip{border:1.5px solid var(--line);background:var(--field);border-radius:999px;padding:7px 14px;font-size:13.5px;cursor:pointer}
+  .chip.on{border-color:var(--blue);background:var(--soft);color:var(--blue-2);font-weight:600}
   .swatch{width:44px;height:44px;border-radius:12px;border:3px solid transparent;cursor:pointer}
   .swatch.on{border-color:var(--text)}
+  .upload{border:2px dashed var(--line);border-radius:14px;padding:16px;text-align:center;cursor:pointer;color:var(--muted);
+    font-size:13.5px;background:var(--field)}
+  .upload b{color:var(--blue-2)}
+  .preview{position:relative;margin-top:10px}
+  .preview img{width:100%;max-height:260px;object-fit:contain;border-radius:12px;background:var(--soft)}
+  .preview button{position:absolute;top:8px;right:8px;border:none;background:rgba(0,0,0,.6);color:#fff;width:32px;height:32px;
+    border-radius:50%;cursor:pointer}
 
   .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:none;border-radius:14px;
-    padding:14px;font-weight:700;font-size:15.5px;cursor:pointer;transition:opacity .15s,transform .1s}
+    padding:14px;font-weight:700;font-size:15.5px;cursor:pointer;transition:opacity .15s,transform .1s;text-decoration:none}
   .btn:active{transform:scale(.98)}
   .btn:disabled{opacity:.6}
   .btn-main{background:linear-gradient(135deg,var(--blue),var(--blue-2));color:#fff;box-shadow:0 6px 18px rgba(30,94,255,.3)}
-  .btn-soft{background:var(--blue-soft);color:var(--blue)}
-  .btns{display:grid;gap:10px;margin-top:12px}
+  .btn-soft{background:var(--soft);color:var(--blue-2)}
+  .btns{display:grid;gap:10px;margin:12px 16px 0}
   .btns.two{grid-template-columns:1fr 1fr}
+  .mx{margin:0 16px}
 
   /* ---------- yuklanish */
   .loading{text-align:center;padding:30px 10px}
-  .spinner{width:46px;height:46px;border-radius:50%;border:4px solid var(--blue-soft);border-top-color:var(--blue);
-    animation:spin 0.9s linear infinite;margin:0 auto 14px}
+  .spinner{width:46px;height:46px;border-radius:50%;border:4px solid var(--soft);border-top-color:var(--blue);
+    animation:spin .9s linear infinite;margin:0 auto 14px}
   @keyframes spin{to{transform:rotate(360deg)}}
   .loading b{display:block;font-size:16px}
   .loading span{color:var(--muted);font-size:13px}
 
   /* ---------- natija */
-  .result h1,.result h2,.result h3{color:var(--blue-dark);line-height:1.3}
+  .result h1,.result h2,.result h3{color:var(--head);line-height:1.3}
   .result h1{font-size:19px;margin:18px 0 8px}
   .result h2{font-size:17px;margin:16px 0 6px}
   .result h3{font-size:15.5px;margin:14px 0 6px}
@@ -94,56 +127,169 @@
   .result ul,.result ol{margin:0 0 10px;padding-left:22px}
   .result li{margin-bottom:4px}
   .result>:first-child{margin-top:0}
-  .slide{border-radius:14px;overflow:hidden;border:1px solid var(--line);margin-bottom:10px;background:#fff}
-  .slide-top{padding:10px 14px;font-weight:700;color:var(--blue-dark);background:var(--blue-soft);display:flex;gap:10px}
-  .slide-top i{font-style:normal;color:var(--blue)}
+  .slide{border-radius:14px;overflow:hidden;border:1px solid var(--line);margin-bottom:10px;background:var(--card)}
+  .slide-top{padding:10px 14px;font-weight:700;color:var(--head);background:var(--soft);display:flex;gap:10px}
+  .slide-top i{font-style:normal;color:var(--blue-2)}
   .slide ul{margin:10px 0;padding:0 16px 0 32px;font-size:14px}
   .slide.cover{background:linear-gradient(135deg,var(--blue),var(--blue-2));color:#fff;padding:22px 16px;border:none}
   .slide.cover b{font-size:18px;display:block}
   .q{margin-bottom:18px}
   .q-t{font-weight:700;margin-bottom:8px}
-  .opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;
+  .opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--field);border-radius:12px;
     padding:10px 12px;margin-bottom:7px;cursor:pointer;font-size:14px}
-  .opt.right{border-color:var(--ok);background:#EAF8EF}
-  .opt.wrong{border-color:var(--bad);background:#FDECEC}
-  .izoh{font-size:13px;color:#2B4170;background:var(--blue-soft);border-radius:10px;padding:8px 10px}
-  .score{text-align:center;font-size:17px;font-weight:700;color:var(--blue-dark);padding:6px 0 2px}
-  .note{font-size:12px;color:var(--muted);text-align:center;margin-top:12px}
+  .opt.right{border-color:var(--ok);background:var(--ok-bg)}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+  .izoh{font-size:13px;background:var(--soft);border-radius:10px;padding:8px 10px}
+  .score{text-align:center;font-size:17px;font-weight:700;color:var(--head);padding:6px 0 2px}
+  .note{font-size:12px;color:var(--muted);text-align:center;margin:12px 16px 0}
 
-  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:#0F1B3D;color:#fff;
+  /* ---------- tarix va profil */
+  .item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+  .item:last-child{border-bottom:none}
+  .item .ico{margin:0;width:40px;height:40px;font-size:19px;flex:none}
+  .item div{min-width:0;flex:1}
+  .item b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item small{color:var(--muted);font-size:12px}
+  .empty{text-align:center;color:var(--muted);padding:30px 10px}
+  .empty div{font-size:40px;margin-bottom:6px}
+  .prof{display:flex;align-items:center;gap:14px}
+  .ava{width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--blue-3));color:#fff;
+    display:grid;place-items:center;font-size:24px;font-weight:700;flex:none;overflow:hidden}
+  .ava img{width:100%;height:100%;object-fit:cover}
+  .prof b{font-size:17px;display:block}
+  .prof small{color:var(--muted)}
+  .prem{display:inline-block;background:linear-gradient(135deg,#F59E0B,#FBBF24);color:#3B2300;font-size:11.5px;
+    font-weight:800;padding:2px 9px;border-radius:999px;margin-left:6px;vertical-align:2px}
+  .bar{height:10px;background:var(--soft);border-radius:999px;overflow:hidden;margin:8px 0 6px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--blue-3));border-radius:999px}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .stat{background:var(--soft);border-radius:14px;padding:12px}
+  .stat small{display:block;color:var(--muted);font-size:12px}
+  .stat b{font-size:22px}
+  .trow{display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+  .trow:last-child{border-bottom:none}
+  .cmd{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:var(--soft);border-radius:10px;padding:10px 12px;line-height:1.8}
+  .sec{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin:18px 20px 8px}
+
+  /* ---------- obuna oynasi */
+  .sub{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}
+  .sub .card{margin:0;text-align:center;max-width:380px;width:100%;padding:26px 20px}
+  .sub .big{font-size:54px;margin-bottom:6px}
+  .sub h3{margin:0 0 6px;font-size:20px}
+  .sub p{color:var(--muted);margin:0 0 18px;font-size:14px}
+
+  .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%) translateY(200px);background:#0F1B3D;color:#fff;
     padding:12px 16px;border-radius:14px;font-size:14px;max-width:90%;transition:transform .25s ease;z-index:99;text-align:center}
+  html.dark .toast{background:#E8EEFF;color:#0F1B3D}
   .toast.show{transform:translateX(-50%) translateY(0)}
 </style>
 </head>
 <body>
 
-<!-- ================= BOSH SAHIFA ================= -->
-<div id="home">
+<!-- ================= ASOSIY ================= -->
+<div id="pg-home" class="page">
   <div class="hero">
-    <small id="hello">Assalomu alaykum! 👋</small>
-    <h1>Talaba Yordamchi</h1>
-    <p>O'qishingizdagi eng zerikarli ishlarni bir necha daqiqada bajaring</p>
-    <div class="limit" id="limit">⚡ Bugun: ... ta so'rov qoldi</div>
+    <div class="brand">
+      <div class="logo">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 3 1.5 8.5 12 14l8.5-4.45V16h2V8.5L12 3Z" fill="#1E5EFF"/>
+          <path d="M5.5 12.3v4.2c0 1.9 2.9 3.5 6.5 3.5s6.5-1.6 6.5-3.5v-4.2L12 15.7l-6.5-3.4Z" fill="#5AA9FF"/>
+          <circle cx="21.5" cy="17.5" r="1.5" fill="#F59E0B"/>
+        </svg>
+      </div>
+      <div><b class="app-name">Talaba AI</b><small>Aqlli o'quv yordamchisi</small></div>
+    </div>
+    <h1 id="hello">Assalomu alaykum! 👋</h1>
+    <p>Bugun nima ustida ishlaymiz?</p>
+    <div class="pill" id="limit">⚡ Yuklanmoqda...</div>
   </div>
   <div class="wrap">
     <div class="grid" id="grid"></div>
-    <div class="tip">💡 <b>Maslahat:</b> AI ba'zan xato qilishi mumkin. Tayyor ishni topshirishdan oldin bir marta o'qib chiqing va muhim faktlarni darslik orqali tekshiring.</div>
+    <div class="tip">💡 <b>Maslahat:</b> AI ba'zan xato qilishi mumkin. Tayyor ishni topshirishdan oldin o'qib chiqing va muhim faktlarni tekshiring.</div>
   </div>
 </div>
 
-<!-- ================= VOSITA SAHIFASI ================= -->
-<div id="tool" class="page hidden">
-  <div class="page-head">
-    <button class="back" onclick="goHome()" aria-label="Orqaga">←</button>
+<!-- ================= TARIX ================= -->
+<div id="pg-history" class="page hidden">
+  <div class="head"><div><h2>🕘 Tarix</h2><p>Oxirgi tayyorlangan ishlaringiz (shu qurilmada saqlanadi)</p></div></div>
+  <div class="card" id="hist-list"></div>
+  <div class="btns hidden" id="hist-clear"><button class="btn btn-soft" onclick="clearHistory()">🗑 Tarixni tozalash</button></div>
+</div>
+
+<!-- ================= PROFIL ================= -->
+<div id="pg-profile" class="page hidden">
+  <div class="head"><div><h2>👤 Profil</h2></div></div>
+  <div class="card">
+    <div class="prof">
+      <div class="ava" id="p-ava">T</div>
+      <div><b id="p-name">Talaba</b><small id="p-user"></small></div>
+    </div>
+  </div>
+  <div class="card">
+    <label>Bugungi so'rovlar</label>
+    <div class="bar"><i id="p-bar" style="width:0%"></i></div>
+    <div class="hint" id="p-usage">...</div>
+  </div>
+  <div class="card" id="p-info">
+    <label>Bot haqida</label>
+    <div class="hint" style="font-size:13.5px">Mustaqil ish, referat, kurs ishi, slayd, masala yechish, konspekt, test va tarjima — hammasi bir joyda. Limit har kuni yarim tunda yangilanadi.</div>
+  </div>
+
+  <div id="admin-box" class="hidden">
+    <div class="sec">🛠 Admin panel</div>
+    <div class="card">
+      <div class="stats" id="a-stats"></div>
+    </div>
+    <div class="card">
+      <label>🔥 Eng ko'p ishlatilgan bo'limlar (7 kun)</label>
+      <div id="a-tools"></div>
+    </div>
+    <div class="card">
+      <label>Bot ichidagi buyruqlar</label>
+      <div class="cmd">/stat — statistika<br>/xabar — hammaga xabar<br>/kanal @username — majburiy obuna<br>/kanal off — obunani o'chirish<br>/limit 20 — umumiy limit<br>/premium ID 100 — shaxsiy limit<br>/user ID — foydalanuvchi</div>
+      <div class="hint" id="a-warn"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= VOSITA ================= -->
+<div id="pg-tool" class="page hidden">
+  <div class="head">
+    <button class="back" onclick="goBack()" aria-label="Orqaga">←</button>
     <div><h2 id="t-title"></h2><p id="t-desc"></p></div>
   </div>
   <div id="t-form"></div>
   <div id="t-loading" class="card loading hidden">
     <div class="spinner"></div>
     <b id="load-text">AI ishlamoqda...</b>
-    <span>Bu 20–60 soniya vaqt olishi mumkin</span>
+    <span id="load-sub">Bu 20–60 soniya vaqt olishi mumkin</span>
   </div>
   <div id="t-result" class="hidden"></div>
+</div>
+
+<!-- ================= PASTKI MENYU ================= -->
+<nav class="nav" id="nav">
+  <button class="on" data-tab="home" onclick="tab('home')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg>Asosiy
+  </button>
+  <button data-tab="history" onclick="tab('history')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>Tarix
+  </button>
+  <button data-tab="profile" onclick="tab('profile')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profil
+  </button>
+</nav>
+
+<!-- ================= OBUNA ================= -->
+<div class="sub hidden" id="sub">
+  <div class="card">
+    <div class="big">📢</div>
+    <h3>Kanalga a'zo bo'ling</h3>
+    <p>Botdan foydalanish uchun <b id="sub-ch"></b> kanaliga a'zo bo'lishingiz kerak.</p>
+    <button class="btn btn-main" onclick="openChannel()">Kanalga o'tish</button>
+    <div style="height:10px"></div>
+    <button class="btn btn-soft" id="sub-check" onclick="checkSub()">✅ A'zo bo'ldim</button>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -151,19 +297,27 @@
 <script>
 const tg = window.Telegram ? window.Telegram.WebApp : null;
 const initData = tg ? tg.initData : "";
-if (tg) {
-  tg.ready(); tg.expand();
-  try { tg.setHeaderColor("#1E5EFF"); tg.setBackgroundColor("#F3F7FF"); } catch (e) {}
-  const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
-  if (u && u.first_name) document.getElementById("hello").textContent = `Assalomu alaykum, ${u.first_name}! 👋`;
-}
+const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null;
 
-/* ---------------- vositalar ro'yxati ---------------- */
+/* ---------------- mavzu (kunduzgi / tungi) ---------------- */
+function applyTheme(){
+  const dark = tg && tg.colorScheme === "dark";
+  document.documentElement.classList.toggle("dark", !!dark);
+  try {
+    tg.setHeaderColor(dark ? "#0D1424" : "#1E5EFF");
+    tg.setBackgroundColor(dark ? "#0D1424" : "#F3F7FF");
+    tg.setBottomBarColor && tg.setBottomBarColor(dark ? "#16203A" : "#FFFFFF");
+  } catch (e) {}
+}
+if (tg) { tg.ready(); tg.expand(); applyTheme(); tg.onEvent("themeChanged", applyTheme); }
+if (tgUser && tgUser.first_name) document.getElementById("hello").textContent = `Salom, ${tgUser.first_name}! 👋`;
+
+/* ---------------- vositalar ---------------- */
 const LANG = [["uz","O'zbekcha"],["ru","Ruscha"],["en","Inglizcha"]];
 const TOOLS = {
   mustaqil: {
-    icon:"📝", bg:"#EAF1FF", title:"Mustaqil ish", short:"Reja, kirish, xulosa bilan Word fayl",
-    desc:"Tayyor Word fayl chatga keladi",
+    icon:"📝", bg:"#EAF1FF", title:"Mustaqil ish", short:"Reja, kirish, xulosa — Word fayl",
+    desc:"Tayyor Word fayl chatga keladi", file:"docx",
     fields:[
       {id:"mavzu", label:"Mavzu", type:"textarea", ph:"Masalan: Amir Temur davlatining boshqaruv tizimi", req:true},
       {id:"fan", label:"Fan nomi", ph:"Masalan: O'zbekiston tarixi"},
@@ -175,9 +329,25 @@ const TOOLS = {
     ],
     btn:"✨ Mustaqil ish yozish", load:"Mustaqil ish yozilmoqda...",
   },
+  referat: {
+    icon:"📚", bg:"#FFF1E6", title:"Referat / kurs ishi", short:"Boblar va paragraflar bilan", badge:"YANGI",
+    desc:"Katta hajmli ish — Word fayl chatga keladi", file:"docx",
+    fields:[
+      {id:"turi", label:"Ish turi", type:"chips", opts:[["referat","Referat"],["kurs","Kurs ishi"]], val:"referat"},
+      {id:"mavzu", label:"Mavzu", type:"textarea", ph:"Masalan: Raqamli iqtisodiyotning rivojlanish istiqbollari", req:true},
+      {id:"fan", label:"Fan nomi", ph:"Masalan: Iqtisodiyot nazariyasi"},
+      {row:[
+        {id:"sahifa", label:"Hajmi", type:"select", opts:[["6","6 sahifa"],["8","8 sahifa"],["10","10 sahifa"],["15","15 sahifa"],["20","20 sahifa"],["25","25 sahifa"],["30","30 sahifa"]], val:"10"},
+        {id:"til", label:"Til", type:"select", opts:LANG},
+      ]},
+      {html:`<div class="hint" style="margin:-6px 0 14px">Referat: 6–15 sahifa. Kurs ishi: 15–30 sahifa, 3 bob.</div>`},
+      {cover:true},
+    ],
+    btn:"✨ Yozishni boshlash", load:"Ish yozilmoqda...", loadSub:"Katta ish — 1–2 daqiqa kuting, ilovani yopmang",
+  },
   slayd: {
-    icon:"📊", bg:"#E3F7FB", title:"Slayd tayyorlash", short:"Chiroyli PowerPoint taqdimot",
-    desc:"Tayyor PowerPoint fayl chatga keladi",
+    icon:"📊", bg:"#E3F7FB", title:"Slayd", short:"Chiroyli PowerPoint taqdimot",
+    desc:"Tayyor PowerPoint fayl chatga keladi", file:"pptx",
     fields:[
       {id:"mavzu", label:"Mavzu", type:"textarea", ph:"Masalan: Sun'iy intellektning ta'limdagi o'rni", req:true},
       {row:[
@@ -188,6 +358,16 @@ const TOOLS = {
     ],
     btn:"✨ Slayd tayyorlash", load:"Slaydlar tayyorlanmoqda...",
   },
+  masala: {
+    icon:"🧮", bg:"#EEF0FF", title:"Masala yechish", short:"Rasm yoki matn — bosqichma-bosqich", badge:"YANGI",
+    desc:"Masalani yozing yoki rasmga olib yuklang",
+    fields:[
+      {id:"fan", label:"Fan", type:"chips", opts:[["Matematika","Matematika"],["Fizika","Fizika"],["Kimyo","Kimyo"],["Boshqa","Boshqa"]], val:"Matematika"},
+      {image:true},
+      {id:"matn", label:"Masala matni", type:"textarea", ph:"Masalan: 2x² − 5x + 2 = 0 tenglamani yeching"},
+    ],
+    btn:"🧮 Yechish", load:"Masala yechilmoqda...",
+  },
   malumot: {
     icon:"🔎", bg:"#FFF4E5", title:"Ma'lumot topish", short:"Istalgan savolga batafsil javob",
     desc:"Savol bering — tushunarli tilda javob oling",
@@ -195,7 +375,7 @@ const TOOLS = {
     btn:"🔎 Javob topish", load:"Ma'lumot izlanmoqda...",
   },
   konspekt: {
-    icon:"📒", bg:"#EEF0FF", title:"Konspekt", short:"Uzun matnni qisqa qilib beradi",
+    icon:"📒", bg:"#F3EEFF", title:"Konspekt", short:"Uzun matnni qisqa qiladi",
     desc:"Matnni joylang — asosiy fikrlarini oling",
     fields:[
       {id:"matn", label:"Matn", type:"textarea", ph:"Darslik yoki maqoladan matnni shu yerga joylang...", req:true, big:true},
@@ -204,7 +384,7 @@ const TOOLS = {
     btn:"📒 Konspekt qilish", load:"Konspekt tuzilmoqda...",
   },
   test: {
-    icon:"✅", bg:"#EAF8EF", title:"Test sinovi", short:"Imtihonga o'zingizni tayyorlang",
+    icon:"✅", bg:"#EAF8EF", title:"Test sinovi", short:"Imtihonga tayyorlaning",
     desc:"Mavzu bo'yicha test yeching va natijani ko'ring",
     fields:[
       {id:"mavzu", label:"Mavzu", type:"textarea", ph:"Masalan: Hujayra tuzilishi", req:true},
@@ -216,7 +396,7 @@ const TOOLS = {
     btn:"✅ Test tuzish", load:"Savollar tuzilmoqda...",
   },
   tarjima: {
-    icon:"🌐", bg:"#FDEFF7", title:"Tarjimon", short:"O'zbek, rus va ingliz tillari",
+    icon:"🌐", bg:"#FDEFF7", title:"Tarjimon", short:"O'zbek, rus va ingliz",
     desc:"Matnni kerakli tilga tarjima qiling",
     fields:[
       {id:"matn", label:"Matn", type:"textarea", ph:"Tarjima qilinadigan matn...", req:true, big:true},
@@ -227,17 +407,17 @@ const TOOLS = {
 };
 const THEMES = [["kok","#1E5EFF","Ko'k"],["tunggi","#1B3A6B","To'q ko'k"],["moviy","#0EA5C6","Moviy"]];
 
-/* ---------------- yordamchi funksiyalar ---------------- */
+/* ---------------- yordamchilar ---------------- */
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store = {
   get(k){ try { return JSON.parse(localStorage.getItem(k) || "null"); } catch(e){ return null; } },
-  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } },
 };
 function haptic(t){ try { tg && tg.HapticFeedback.notificationOccurred(t); } catch(e){} }
 function toast(msg){
   const t = $("toast"); t.textContent = msg; t.classList.add("show");
-  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 3200);
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 3400);
 }
 async function api(path, body){
   if (!initData) throw new Error("Ilovani Telegram bot orqali oching.");
@@ -245,11 +425,12 @@ async function api(path, body){
     body: JSON.stringify({initData, ...body})});
   let data = {};
   try { data = await r.json(); } catch(e) {}
-  if (!r.ok) throw new Error(data.error || "Server bilan bog'lanib bo'lmadi.");
+  if (!r.ok) {
+    if (data.code === "subscribe") showSub(data.channel, data.link);
+    const e = new Error(data.error || "Server bilan bog'lanib bo'lmadi."); e.code = data.code; throw e;
+  }
   return data;
 }
-function setLimit(n){ if (typeof n === "number") $("limit").textContent = `⚡ Bugun: ${n} ta so'rov qoldi`; }
-
 function md(src){
   const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|[^*])\*([^*]+)\*/g,"$1<i>$2</i>");
   let html = "", list = null;
@@ -265,24 +446,42 @@ function md(src){
   }
   close(); return html;
 }
+function ago(t){
+  const s = (Date.now() - t) / 1000;
+  if (s < 60) return "hozirgina";
+  if (s < 3600) return Math.floor(s/60) + " daqiqa oldin";
+  if (s < 86400) return Math.floor(s/3600) + " soat oldin";
+  return new Date(t).toLocaleDateString("uz-UZ");
+}
 
-/* ---------------- bosh sahifa ---------------- */
+/* ---------------- menyu va sahifalar ---------------- */
+let currentTab = "home";
+function tab(name){
+  currentTab = name;
+  ["home","history","profile","tool"].forEach(p => $("pg-"+p).classList.toggle("hidden", p !== name));
+  $("nav").classList.remove("hidden");
+  document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+  if (tg) tg.BackButton.hide();
+  if (name === "history") renderHistory();
+  if (name === "profile") loadMe();
+  window.scrollTo(0,0);
+}
+function goBack(){ tab(returnTab || "home"); }
+let returnTab = "home";
+
 function renderHome(){
   $("grid").innerHTML = Object.entries(TOOLS).map(([k,t]) => `
     <button class="tool" onclick="openTool('${k}')">
+      ${t.badge ? `<span class="badge">${t.badge}</span>` : ""}
       <div class="ico" style="background:${t.bg}">${t.icon}</div>
       <b>${t.title}</b><span>${t.short}</span>
     </button>`).join("");
-}
-function goHome(){
-  $("tool").classList.add("hidden"); $("home").classList.remove("hidden");
-  if (tg) tg.BackButton.hide();
-  window.scrollTo(0,0);
 }
 
 /* ---------------- forma ---------------- */
 let current = null, state = {};
 function fieldHTML(f){
+  if (f.html) return f.html;
   if (f.row) return `<div class="row field">${f.row.map(x => fieldHTML({...x, inRow:true})).join("")}</div>`;
   if (f.cover) {
     const c = store.get("cover") || {};
@@ -303,6 +502,12 @@ function fieldHTML(f){
     return `<div class="field"><label>Rang uslubi</label><div class="chips">${THEMES.map(([k,c,n]) =>
       `<div class="swatch ${state.theme===k?"on":""}" title="${n}" style="background:${c}" onclick="pickTheme('${k}',this)"></div>`).join("")}</div></div>`;
   }
+  if (f.image) {
+    return `<div class="field"><label>Masala rasmi (ixtiyoriy)</label>
+      <div class="upload" onclick="$('f-img').click()">📷 <b>Rasm yuklash</b><br>Daftar yoki kitobdagi masalani rasmga oling</div>
+      <input type="file" id="f-img" accept="image/*" class="hidden" onchange="pickImage(this)">
+      <div class="preview hidden" id="img-prev"><img id="img-el" alt="Masala rasmi"><button onclick="clearImage()" aria-label="Rasmni olib tashlash">✕</button></div></div>`;
+  }
   const wrap = inner => f.inRow ? `<div>${inner}</div>` : `<div class="field">${inner}</div>`;
   const lab = `<label for="f-${f.id}">${f.label}</label>`;
   if (f.type === "textarea") return wrap(`${lab}<textarea id="f-${f.id}" placeholder="${esc(f.ph)}" style="${f.big?"min-height:170px":""}"></textarea>`);
@@ -314,31 +519,56 @@ function fieldHTML(f){
   }
   return wrap(`${lab}<input id="f-${f.id}" placeholder="${esc(f.ph)}">`);
 }
-function pickChip(id, v, el){ state[id] = v; [...el.parentNode.children].forEach(c => c.classList.toggle("on", c===el)); }
+function pickChip(id, v, el){
+  state[id] = v; [...el.parentNode.children].forEach(c => c.classList.toggle("on", c===el));
+  if (current === "referat" && id === "turi") $("f-sahifa").value = v === "kurs" ? "20" : "10";
+}
 function pickTheme(k, el){ state.theme = k; [...el.parentNode.children].forEach(c => c.classList.toggle("on", c===el)); }
 
+function pickImage(input){
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const img = new Image();
+  img.onload = () => {
+    const max = 1600, k = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    state.rasm = c.toDataURL("image/jpeg", 0.85);
+    $("img-el").src = state.rasm; $("img-prev").classList.remove("hidden");
+    URL.revokeObjectURL(img.src);
+  };
+  img.onerror = () => toast("Rasmni o'qib bo'lmadi");
+  img.src = URL.createObjectURL(file);
+}
+function clearImage(){ state.rasm = ""; $("img-prev").classList.add("hidden"); $("f-img").value = ""; }
+
 function openTool(key){
+  returnTab = currentTab === "tool" ? returnTab : currentTab;
   current = key; state = {};
   const t = TOOLS[key];
   $("t-title").textContent = t.icon + " " + t.title;
   $("t-desc").textContent = t.desc;
   $("t-form").innerHTML = `<div class="card">${t.fields.map(fieldHTML).join("")}</div>
-    <button class="btn btn-main" id="go" onclick="submitTool()">${t.btn}</button>`;
+    <div class="mx"><button class="btn btn-main" onclick="submitTool()">${t.btn}</button></div>`;
   $("t-result").classList.add("hidden"); $("t-result").innerHTML = "";
   $("t-loading").classList.add("hidden"); $("t-form").classList.remove("hidden");
-  $("home").classList.add("hidden"); $("tool").classList.remove("hidden");
+  ["home","history","profile"].forEach(p => $("pg-"+p).classList.add("hidden"));
+  $("pg-tool").classList.remove("hidden"); $("nav").classList.add("hidden");
+  currentTab = "tool";
   if (tg) tg.BackButton.show();
   window.scrollTo(0,0);
 }
 
 function collect(){
   const t = TOOLS[current], p = {...state};
-  const all = t.fields.flatMap(f => f.row || [f]).filter(f => f.id);
+  const all = t.fields.flatMap(f => f.row || [f]).filter(f => f.id && f.type !== "chips");
   for (const f of all) {
     const el = $("f-" + f.id);
     if (el) p[f.id] = el.value.trim();
     if (f.req && !p[f.id]) { toast(`«${f.label}» maydonini to'ldiring`); el && el.focus(); return null; }
   }
+  if (current === "masala" && !p.matn && !p.rasm) { toast("Masala matnini yozing yoki rasm yuklang"); return null; }
   return p;
 }
 function coverInfo(){
@@ -354,16 +584,19 @@ async function submitTool(params){
   if (!p) return;
   if (!params) lastCover = coverInfo();
   lastParams = p;
-  $("load-text").textContent = TOOLS[current].load;
+  const t = TOOLS[current];
+  $("load-text").textContent = t.load;
+  $("load-sub").textContent = t.loadSub || "Bu 20–60 soniya vaqt olishi mumkin";
   $("t-form").classList.add("hidden"); $("t-result").classList.add("hidden");
   $("t-loading").classList.remove("hidden");
   window.scrollTo(0,0);
   try {
     const r = await api("/api/generate", {tool: current, params: p});
     lastResult = r; setLimit(r.left); haptic("success");
+    saveHistory(current, p, r, lastCover);
     showResult(r);
   } catch (e) {
-    haptic("error"); toast(e.message);
+    haptic("error"); if (e.code !== "subscribe") toast(e.message);
     $("t-form").classList.remove("hidden");
   } finally {
     $("t-loading").classList.add("hidden");
@@ -371,20 +604,21 @@ async function submitTool(params){
 }
 
 /* ---------------- natija ---------------- */
+let quiz = null;
 function showResult(r){
-  const box = $("t-result");
+  const box = $("t-result"), t = TOOLS[current];
   let body = "", actions = "";
   if (r.type === "text") {
     body = `<div class="card result">${md(r.text)}</div>`;
-    actions = current === "mustaqil"
-      ? `<button class="btn btn-main" onclick="getFile('docx',this)">📄 Word faylni olish</button>
-         <div class="btns two"><button class="btn btn-soft" onclick="copyText()">📋 Nusxa</button><button class="btn btn-soft" onclick="submitTool(lastParams)">🔄 Qayta yozish</button></div>`
+    actions = t.file === "docx"
+      ? `<div class="btns"><button class="btn btn-main" onclick="getFile('docx',this)">📄 Word faylni olish</button></div>
+         <div class="btns two"><button class="btn btn-soft" onclick="copyText()">📋 Nusxa</button><button class="btn btn-soft" onclick="openTool(current)">✏️ Yangi mavzu</button></div>`
       : `<div class="btns two"><button class="btn btn-main" onclick="copyText()">📋 Nusxa olish</button><button class="btn btn-soft" onclick="openTool(current)">✏️ Yangi so'rov</button></div>`;
   } else if (r.type === "slides") {
     body = `<div class="card"><div class="slide cover"><b>${esc(r.title)}</b>${esc(r.subtitle||"")}</div>
       ${r.slides.map((s,i) => `<div class="slide"><div class="slide-top"><i>${i+2}</i>${esc(s.title)}</div>
         <ul>${s.bullets.map(b => `<li>${esc(b)}</li>`).join("")}</ul></div>`).join("")}</div>`;
-    actions = `<button class="btn btn-main" onclick="getFile('pptx',this)">📊 PowerPoint faylni olish</button>
+    actions = `<div class="btns"><button class="btn btn-main" onclick="getFile('pptx',this)">📊 PowerPoint faylni olish</button></div>
       <div class="btns two"><button class="btn btn-soft" onclick="submitTool(lastParams)">🔄 Qayta tuzish</button><button class="btn btn-soft" onclick="openTool(current)">✏️ Yangi mavzu</button></div>`;
   } else if (r.type === "quiz") {
     quiz = {answered:0, right:0, total:r.questions.length};
@@ -398,8 +632,6 @@ function showResult(r){
   box.innerHTML = body + actions + `<div class="note">AI tomonidan tayyorlandi — topshirishdan oldin tekshirib chiqing</div>`;
   box.classList.remove("hidden");
 }
-
-let quiz = null;
 function answer(i, j){
   const q = lastResult.questions[i], el = $("q"+i);
   if (el.dataset.done) return;
@@ -414,7 +646,6 @@ function answer(i, j){
     s.textContent = `Natija: ${quiz.right} / ${quiz.total} (${pct}%) ${pct>=86?"🏆 A'lo!":pct>=71?"👍 Yaxshi!":pct>=56?"🙂 Qoniqarli":"📚 Yana takrorlang"}`;
   }
 }
-
 async function copyText(){
   const text = lastResult && lastResult.text || "";
   try { await navigator.clipboard.writeText(text); }
@@ -424,28 +655,125 @@ async function copyText(){
   }
   haptic("success"); toast("Nusxa olindi ✅");
 }
-
 async function getFile(kind, btn){
   const old = btn.innerHTML; btn.disabled = true; btn.innerHTML = "⏳ Fayl tayyorlanmoqda...";
   try {
     const body = kind === "docx"
-      ? {kind, text: lastResult.text, mavzu: lastResult.mavzu, info: {...lastCover, fan: lastParams.fan || ""}}
+      ? {kind, text: lastResult.text, mavzu: lastResult.mavzu, doc_title: lastResult.doc_title,
+         info: {...lastCover, fan: lastParams.fan || ""}}
       : {kind, deck: {title: lastResult.title, subtitle: lastResult.subtitle, slides: lastResult.slides}, theme: lastParams.theme || "kok"};
     await api("/api/file", body);
     haptic("success");
     btn.innerHTML = "✅ Fayl chatga yuborildi";
-    toast("Fayl bot chatiga yuborildi! Ilovani yopib, chatni oching 📩");
+    toast("Fayl bot chatiga yuborildi 📩");
     setTimeout(() => { btn.innerHTML = old; btn.disabled = false; }, 4000);
   } catch (e) {
     haptic("error"); toast(e.message); btn.innerHTML = old; btn.disabled = false;
   }
 }
 
+/* ---------------- tarix ---------------- */
+function historyTitle(tool, p){
+  return (p.mavzu || p.savol || p.matn || (p.rasm ? "Rasmdagi masala" : TOOLS[tool].title)).slice(0, 80);
+}
+function saveHistory(tool, p, r, cover){
+  const params = {...p}; delete params.rasm;
+  let list = store.get("history") || [];
+  list.unshift({id: Date.now(), tool, title: historyTitle(tool, p), time: Date.now(), params, result: r, cover});
+  list = list.slice(0, 20);
+  while (list.length && !store.set("history", list)) list.pop();
+}
+function renderHistory(){
+  const list = store.get("history") || [];
+  $("hist-clear").classList.toggle("hidden", !list.length);
+  if (!list.length) {
+    $("hist-list").innerHTML = `<div class="empty"><div>🗂</div>Hali hech narsa tayyorlanmagan.<br>Asosiy bo'limdan boshlang!</div>`;
+    return;
+  }
+  $("hist-list").innerHTML = list.map(h => { const t = TOOLS[h.tool] || {icon:"📄", bg:"#EAF1FF", title:h.tool};
+    return `<div class="item" onclick="openHistory(${h.id})"><span class="ico" style="background:${t.bg}">${t.icon}</span>
+      <div><b>${esc(h.title)}</b><small>${t.title} · ${ago(h.time)}</small></div><span style="color:var(--muted)">›</span></div>`; }).join("");
+}
+function openHistory(id){
+  const h = (store.get("history") || []).find(x => x.id === id);
+  if (!h || !TOOLS[h.tool]) return;
+  openTool(h.tool);
+  returnTab = "history";
+  lastParams = h.params; lastResult = h.result; lastCover = h.cover || {};
+  $("t-form").classList.add("hidden");
+  showResult(h.result);
+}
+function clearHistory(){
+  const go = () => { store.set("history", []); renderHistory(); };
+  if (tg && tg.showConfirm) tg.showConfirm("Tarix tozalansinmi?", ok => ok && go()); else go();
+}
+
+/* ---------------- profil va limit ---------------- */
+let me = null;
+function setLimit(n){
+  if (typeof n !== "number") return;
+  $("limit").textContent = `⚡ Bugun ${n} ta so'rov qoldi`;
+  if (me) { me.left = n; me.used = me.limit - n; renderProfile(); }
+}
+async function loadMe(){
+  if (!initData) { $("limit").textContent = "⚠️ Ilovani Telegram bot orqali oching"; return; }
+  try {
+    me = await api("/api/me", {});
+    document.querySelectorAll(".app-name").forEach(e => e.textContent = me.app_name);
+    document.title = me.app_name;
+    $("limit").textContent = (me.premium ? "⭐ Premium · " : "⚡ ") + `Bugun ${me.left} ta so'rov qoldi`;
+    if (!me.subscribed) showSub(me.channel, me.link); else $("sub").classList.add("hidden");
+    renderProfile();
+  } catch (e) { if (e.code !== "subscribe") $("limit").textContent = "⚠️ " + e.message; }
+}
+function renderProfile(){
+  const u = tgUser || {};
+  const name = [u.first_name, u.last_name].filter(Boolean).join(" ") || "Talaba";
+  $("p-name").innerHTML = esc(name) + (me && me.premium ? `<span class="prem">⭐ PREMIUM</span>` : "");
+  $("p-user").textContent = (u.username ? "@" + u.username + " · " : "") + (u.id ? "ID " + u.id : "");
+  $("p-ava").innerHTML = u.photo_url ? `<img src="${esc(u.photo_url)}" alt="">` : esc(name[0].toUpperCase());
+  if (!me) return;
+  $("p-bar").style.width = Math.min(100, Math.round(me.used / me.limit * 100)) + "%";
+  $("p-usage").textContent = `${me.used} / ${me.limit} ishlatildi · ${me.left} ta qoldi`;
+  $("admin-box").classList.toggle("hidden", !me.is_admin);
+  if (me.is_admin && me.stats) {
+    const s = me.stats;
+    const card = (t, v) => `<div class="stat"><small>${t}</small><b>${v}</b></div>`;
+    $("a-stats").innerHTML = card("👥 Jami foydalanuvchi", s.users) + card("🆕 Bugun yangi", s.new_today) +
+      card("🟢 Bugun faol", s.active_today) + card("📅 7 kunda faol", s.active_week) +
+      card("⚡ Bugungi so'rov", s.req_today) + card("∑ Jami so'rov", s.req_total) +
+      card("⭐ Premium", s.premium) + card("🚫 Bloklagan", s.blocked);
+    const names = Object.fromEntries(Object.entries(TOOLS).map(([k,t]) => [k, t.icon + " " + t.title]));
+    $("a-tools").innerHTML = s.tools_week.length
+      ? s.tools_week.map(t => `<div class="trow"><span>${esc(names[t.tool] || t.tool)}</span><b>${t.n}</b></div>`).join("")
+      : `<div class="hint">Hali so'rovlar yo'q</div>`;
+    $("a-warn").innerHTML = `Majburiy kanal: <b>${esc(me.channel || "o'chirilgan")}</b> · Umumiy limit: <b>${me.default_limit}</b>` +
+      (s.persistent ? "" : `<br>⚠️ DATABASE_URL ulanmagan — server qayta ishga tushsa statistika o'chadi.`);
+  }
+}
+
+/* ---------------- majburiy obuna ---------------- */
+let subLink = "";
+function showSub(channel, link){
+  subLink = link; $("sub-ch").textContent = channel; $("sub").classList.remove("hidden");
+}
+function openChannel(){
+  if (!subLink) return;
+  if (tg && tg.openTelegramLink) tg.openTelegramLink(subLink); else window.open(subLink, "_blank");
+}
+async function checkSub(){
+  const b = $("sub-check"); b.disabled = true; b.textContent = "⏳ Tekshirilmoqda...";
+  await loadMe();
+  b.disabled = false; b.textContent = "✅ A'zo bo'ldim";
+  if (me && me.subscribed) { haptic("success"); toast("Rahmat! Endi foydalanishingiz mumkin 🎉"); }
+  else { haptic("error"); toast("Siz hali kanalga a'zo bo'lmadingiz"); }
+}
+
 /* ---------------- ishga tushirish ---------------- */
 renderHome();
-if (tg) tg.BackButton.onClick(() => goHome());
-if (initData) api("/api/me", {}).then(r => setLimit(r.left)).catch(() => {});
-else $("limit").textContent = "⚠️ Ilovani Telegram bot orqali oching";
+renderProfile();
+if (tg) tg.BackButton.onClick(() => goBack());
+loadMe();
 </script>
 </body>
 </html>

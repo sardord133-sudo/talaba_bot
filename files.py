@@ -48,7 +48,7 @@ def _para(doc, text="", align=WD_ALIGN_PARAGRAPH.JUSTIFY, size=14, bold=False, i
     return p
 
 
-def build_docx(text: str, mavzu: str, info: dict) -> bytes:
+def build_docx(text: str, mavzu: str, info: dict, doc_title: str = "MUSTAQIL ISH") -> bytes:
     doc = Document()
     sec = doc.sections[0]
     sec.page_height, sec.page_width = Cm(29.7), Cm(21)
@@ -70,7 +70,7 @@ def build_docx(text: str, mavzu: str, info: dict) -> bytes:
         _para(doc, info["fakultet"], center, 14, False, False)
     for _ in range(5):
         _para(doc, "", center, 14, False, False)
-    _para(doc, "MUSTAQIL ISH", center, 26, True, False)
+    _para(doc, doc_title, center, 26, True, False)
     if info.get("fan"):
         _para(doc, f"Fan: {info['fan']}", center, 14, False, False)
     _para(doc, f"Mavzu: {mavzu}", center, 16, True, False)
