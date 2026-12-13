@@ -216,7 +216,7 @@ async def api_file(request: web.Request):
 
 
 async def index(request: web.Request):
-    return web.FileResponse(WEBAPP_DIR / "index.html")
+    return web.FileResponse(Path(__file__).with_name("index.html"))
 
 
 async def health(request: web.Request):
