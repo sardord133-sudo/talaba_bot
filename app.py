@@ -35,6 +35,7 @@ from aiogram.webhook.aiohttp_server import SimpleRequestHandler, setup_applicati
 import ai  # noqa: E402
 import db  # noqa: E402
 import files  # noqa: E402
+import cards_server  # noqa: E402  — o'yinlar (Durak, Bura, 108, Shashka)
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
 BASE_URL = os.getenv("BASE_URL", "").strip().rstrip("/")
@@ -56,7 +57,7 @@ admin = Router()
 admin.message.filter(F.from_user.id.in_(ADMIN_IDS))
 admin.callback_query.filter(F.from_user.id.in_(ADMIN_IDS))
 users = Router()
-dp.include_routers(admin, users)
+dp.include_routers(cards_server.router, admin, users)
 
 TOOL_NAMES = {
     "mustaqil": "📝 Mustaqil ish", "referat": "📚 Referat / kurs ishi", "slayd": "📊 Slayd",
@@ -359,6 +360,7 @@ async def on_startup(bot: Bot):
     await bot.set_my_commands([
         BotCommand(command="start", description="Botni ishga tushirish"),
         BotCommand(command="yordam", description="Yordam"),
+        BotCommand(command="oyin", description="🎮 O'yinlar"),
     ])
     for aid in ADMIN_IDS:
         try:
@@ -367,6 +369,7 @@ async def on_startup(bot: Bot):
                 BotCommand(command="stat", description="Statistika"),
                 BotCommand(command="xabar", description="Hammaga xabar"),
                 BotCommand(command="start", description="Boshlash"),
+                BotCommand(command="oyin", description="🎮 O'yinlar"),
             ], scope=BotCommandScopeChat(chat_id=aid))
         except Exception:
             pass
@@ -517,6 +520,7 @@ def make_app() -> web.Application:
     app.router.add_post("/api/me", api_me)
     app.router.add_post("/api/generate", api_generate)
     app.router.add_post("/api/file", api_file)
+    cards_server.setup(app)
     return app
 
 
